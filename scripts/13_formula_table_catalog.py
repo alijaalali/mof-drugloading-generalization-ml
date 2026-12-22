@@ -157,6 +157,6 @@ ITEM24_SKIP_JUSTIFICATION = (
 
 if __name__ == "__main__":
     print(f"{len(FORMULA_TABLE)} formula-table rows catalogued "
-          f"(19 classical models + 6 NN architectures + 10 error metrics "
+          f"(20 classical models + 6 NN architectures + 10 error metrics "
           f"+ 11 analysis methods).")
     print(ITEM24_SKIP_JUSTIFICATION)

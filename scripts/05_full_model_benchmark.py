@@ -19,6 +19,7 @@ from sklearn.ensemble import (RandomForestRegressor, ExtraTreesRegressor,
 from sklearn.gaussian_process import GaussianProcessRegressor
 from sklearn.gaussian_process.kernels import RBF, WhiteKernel
 from sklearn.preprocessing import StandardScaler
+from sklearn.base import clone
 from sklearn.model_selection import KFold
 
 import xgboost as xgb
@@ -399,7 +400,7 @@ def run_endpoint(name, X, y, sources, n_boot_source=300, n_repeat_other=20, out_
                 scaler = StandardScaler().fit(Xtr)
                 Xtr_s, Xte_s = scaler.transform(Xtr), scaler.transform(Xte)
                 try:
-                    m = model.__class__(**model.get_params())
+                    m = clone(model)
                     if hasattr(m, "fit"):
                         m.fit(Xtr_s, ytr)
                         pred = np.asarray(m.predict(Xte_s)).reshape(-1)

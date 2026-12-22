@@ -66,7 +66,7 @@ if __name__ == "__main__":
                                   ("source_held_out", "source-publication-held-out")]:
                 model, r2 = load_this_paper_headline(path, proto)
                 table.append({
-                    "study": "THIS PAPER (15-25-model benchmark, cluster-bootstrapped)",
+                    "study": "THIS PAPER (26-model benchmark, cluster-bootstrapped)",
                     "dataset": "151/439-row fully reconstructed table, same source as prior work",
                     "endpoint": endpoint, "headline_R2": r2, "protocol": label,
                     "best_model": model,

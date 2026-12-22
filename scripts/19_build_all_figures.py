@@ -43,13 +43,10 @@ def fig_headline_benchmark():
     axes = panel_grid(fig, 2)
     for ax, ep in zip(axes, ENDPOINTS):
         res = load_json(f"benchmark_results_{ep}.json")
-        models = sorted(res.keys(), key=lambda m: res[m].get("source_held_out", {}).get("R2_mean", -99),
-                         reverse=True)
         x = np.arange(len(PROTOCOLS))
         width = 0.03
-        # show best 8 models only, for readability
         top_models = sorted(res.keys(),
-                             key=lambda m: res[m].get("random", {}).get("R2_mean", -99),
+                             key=lambda m: res[m].get("source_held_out", {}).get("R2_mean", -99),
                              reverse=True)[:8]
         offsets = np.linspace(-0.3, 0.3, len(top_models))
         for off, m in zip(offsets, top_models):
@@ -398,22 +395,53 @@ def fig_pareto_frontier():
 
 
 # ---------------------------------------------------------------------
+def sensitivity_cone(ax, x0, y0, z0, height, radius=0.28, n_theta=36, color="#4393c3", alpha=0.92, zorder=5):
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    theta = np.linspace(0, 2 * np.pi, n_theta)
+    xs = x0 + radius * np.cos(theta)
+    ys = y0 + radius * np.sin(theta)
+    apex = (x0, y0, z0 + height)
+    side = [[(xs[i], ys[i], z0), (xs[i + 1], ys[i + 1], z0), apex] for i in range(n_theta - 1)]
+    base = [(xs[i], ys[i], z0) for i in range(n_theta)]
+    poly = Poly3DCollection(side + [base], facecolor=color, edgecolor="#333333",
+                             linewidths=0.15, alpha=alpha, zorder=zorder)
+    ax.add_collection3d(poly)
+
+
 def fig_sensitivity():
-    fig = plt.figure(figsize=(11, 9))
-    axes = panel_grid(fig, 2)
-    for ax, ep in zip(axes, ENDPOINTS):
+    fig = plt.figure(figsize=(13, 6.2))
+    for panel_idx, ep in enumerate(ENDPOINTS):
+        ax = fig.add_subplot(1, 2, panel_idx + 1, projection="3d")
+        ax.computed_zorder = False
         d = load_json(f"{ep}_sensitivity.json")["sobol_indices"]
-        feats = list(d["ST_top15"].keys())[:8][::-1]
-        s1 = [d["S1_top15"].get(f, 0) for f in feats]
-        st = [d["ST_top15"][f] for f in feats]
-        y = np.arange(len(feats))
-        ax.barh(y - 0.2, s1, height=0.35, label="First-order index", color="#2166ac")
-        ax.barh(y + 0.2, st, height=0.35, label="Total-order index", color="#d6604d")
-        ax.set_yticks(y)
-        ax.set_yticklabels([clean(f) for f in feats], fontsize=8.5)
-        ax.set_xlabel("Sobol sensitivity index")
-        ax.set_title(endpoint_label(ep))
-        ax.legend(frameon=False, fontsize=9)
+        feats = sorted(d["ST_top15"].keys(), key=lambda k: -abs(d["ST_top15"][k]))[:6]
+        s1 = {f: d["S1_top15"][f] for f in feats}
+        st = {f: d["ST_top15"][f] for f in feats}
+        n = len(feats)
+        xx, yy = np.meshgrid([-0.6, n - 0.4], [-0.6, 1.6])
+        ax.plot_surface(xx, yy, np.zeros_like(xx), color="#dddddd", alpha=0.25, zorder=0)
+        vals = []
+        for i, feat in enumerate(feats):
+            for j, (idx_dict, color) in enumerate([(s1, "#4393c3"), (st, "#d6604d")]):
+                v = idx_dict[feat]
+                vals.append(v)
+                sensitivity_cone(ax, i, j, 0.0, v, color=color)
+                ax.text(i, j, v + (0.02 if v >= 0 else -0.03), f"{v:.2f}",
+                        ha="center", va="bottom" if v >= 0 else "top", fontsize=6.5)
+        vmin, vmax = min(0.0, min(vals)) - 0.05, max(0.0, max(vals)) + 0.08
+        ax.set_xlim(-0.6, n - 0.4)
+        ax.set_ylim(-0.6, 1.6)
+        ax.set_zlim(vmin, vmax)
+        ax.set_xticks(range(n))
+        ax.set_xticklabels([clean(f) for f in feats], rotation=25, ha="right", fontsize=6.5)
+        ax.set_yticks([0, 1])
+        ax.set_yticklabels(["first-order", "total-order"], fontsize=7)
+        ax.set_zlabel("Sobol index", fontsize=8)
+        ax.set_title(endpoint_label(ep), fontsize=9.5)
+        ax.xaxis.pane.set_visible(False)
+        ax.yaxis.pane.set_visible(False)
+        ax.zaxis.pane.set_visible(False)
+        ax.grid(False)
     fig.tight_layout()
     savefig(fig, "fig_sobol_sensitivity.png")
 

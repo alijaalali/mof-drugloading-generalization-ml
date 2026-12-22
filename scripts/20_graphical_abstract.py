@@ -144,7 +144,7 @@ def build():
     top = shadow_card(ax, cx, card_cy, col_w, card_h, header_color="#d4a017")
     header(ax, cx, top, "METHOD", col_w)
     node_network_icon(ax, cx, top - 1.3, 2.6, 1.3)
-    body_text(ax, cx, top - 2.2, "25 model families:\nlinear, kernel, tree, boosting,\nneural network",
+    body_text(ax, cx, top - 2.2, "26 model families:\nlinear, kernel, tree, boosting,\nneural network",
                fontsize=9)
     divider(ax, cx, top - 2.7, col_w)
     body_text(ax, cx, top - 3.2, "Three validation protocols:\nrandom, duplicate-aware,\nsource-publication-held-out",

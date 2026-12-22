@@ -1,6 +1,6 @@
 # Generalization Benchmark for Metal-Organic Framework Drug-Delivery Data
 
-This repository benchmarks 25 machine-learning model families against two
+This repository benchmarks 26 machine-learning model families against two
 compiled metal-organic framework (MOF) drug-delivery datasets (drug loading
 capacity and cell viability), under three validation protocols: a plain
 random split, a duplicate-aware split, and a split that holds out entire
@@ -28,15 +28,15 @@ composition of well-known frameworks).
    data extraction and reconstruction.
 2. `01_liu2022_source_audit.py`, `04_prepare_datasets.py` -- dataset
    loading and an independent duplication check.
-3. `05_full_model_benchmark.py` -- the main 25-model, three-protocol
+3. `05_full_model_benchmark.py` -- the main 26-model, three-protocol
    benchmark.
 4. `06_attribution_and_representation.py` through `18_feature_degeneracy_analysis.py` --
    the full diagnostic suite (feature attribution, sensitivity analysis,
    leave-one-metal-out extrapolation, robustness, bias-variance
    decomposition, a literature dose-response baseline, uncertainty
    calibration, near-duplicate leakage, and feature-encoding degeneracy).
-5. `19_build_all_figures.py`, `20_graphical_abstract.py` -- figure
-   generation.
+5. `19_build_all_figures.py`, `20_graphical_abstract.py`,
+   `20b_graphical_abstract_version2.py` -- figure generation.
 6. `13_formula_table_catalog.py`, `21_build_si_formula_table.py` -- the
    model/metric/method formula reference table.
 
