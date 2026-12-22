@@ -189,25 +189,25 @@ def fig_shap_importance():
 
 # ---------------------------------------------------------------------
 def fig_shap_interaction():
-    fig = plt.figure(figsize=(13, 6.3))
-    axes = fig.subplots(1, 2)
-    for ax, ep in zip(axes, ENDPOINTS):
+    for ep in ENDPOINTS:
+        fig, ax = plt.subplots(figsize=(9.5, 8.5))
         d = load_json(f"{ep}_attribution_representation.json")["shap_interaction_heatmap_top15"]
         if "error" in d:
             ax.text(0.5, 0.5, "Not available for this endpoint", ha="center", va="center")
             ax.set_title(endpoint_label(ep))
+            savefig(fig, f"fig_shap_interaction_{ep}.png")
             continue
         mat = np.array(d["matrix"])
         feats = [clean(f) for f in d["features"]]
         im = ax.imshow(mat, cmap="viridis")
         ax.set_xticks(range(len(feats)))
         ax.set_yticks(range(len(feats)))
-        ax.set_xticklabels(feats, rotation=90, fontsize=7)
-        ax.set_yticklabels(feats, fontsize=7)
+        ax.set_xticklabels(feats, rotation=90, fontsize=9.5)
+        ax.set_yticklabels(feats, fontsize=9.5)
         ax.set_title(endpoint_label(ep))
         plt.colorbar(im, ax=ax, fraction=0.046)
-    fig.tight_layout()
-    savefig(fig, "fig_shap_interaction.png")
+        fig.tight_layout()
+        savefig(fig, f"fig_shap_interaction_{ep}.png")
 
 
 # ---------------------------------------------------------------------
