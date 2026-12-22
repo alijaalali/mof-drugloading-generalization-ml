@@ -35,9 +35,13 @@ composition of well-known frameworks).
    leave-one-metal-out extrapolation, robustness, bias-variance
    decomposition, a literature dose-response baseline, uncertainty
    calibration, near-duplicate leakage, and feature-encoding degeneracy).
-5. `19_build_all_figures.py`, `20_graphical_abstract.py`,
-   `20b_graphical_abstract_version2.py` -- figure generation.
-6. `13_formula_table_catalog.py`, `21_build_si_formula_table.py` -- the
+5. `22_all_model_learning_curve_and_parity.py` -- extends the learning-curve
+   and parity analysis from one representative model to every one of the
+   26 benchmarked model families.
+6. `19_build_all_figures.py`, `23_all_models_learning_curve_figure.py`,
+   `20_graphical_abstract.py`, `20b_graphical_abstract_version2.py` --
+   figure generation.
+7. `13_formula_table_catalog.py`, `21_build_si_formula_table.py` -- the
    model/metric/method formula reference table.
 
 `plot_common.py` and `wang2024_dataset.py` are shared helper modules.

@@ -90,7 +90,7 @@ def fig_parity():
 
 # ---------------------------------------------------------------------
 def fig_cumulative_error():
-    fig = plt.figure(figsize=(11, 5))
+    fig = plt.figure(figsize=(11, 8))
     axes = panel_grid(fig, 2)
     for ax, ep in zip(axes, ENDPOINTS):
         d = load_json(f"{ep}_learning_curve_error.json")["error_analysis"]
@@ -103,7 +103,7 @@ def fig_cumulative_error():
         ax.set_xlabel("Absolute error")
         ax.set_ylabel("Cumulative fraction of test rows")
         ax.set_title(endpoint_label(ep))
-    fig.tight_layout()
+    fig.tight_layout(h_pad=3.0)
     savefig(fig, "fig_cumulative_error.png")
 
 
@@ -189,8 +189,8 @@ def fig_shap_importance():
 
 # ---------------------------------------------------------------------
 def fig_shap_interaction():
-    fig = plt.figure(figsize=(12, 10))
-    axes = panel_grid(fig, 2)
+    fig = plt.figure(figsize=(13, 6.3))
+    axes = fig.subplots(1, 2)
     for ax, ep in zip(axes, ENDPOINTS):
         d = load_json(f"{ep}_attribution_representation.json")["shap_interaction_heatmap_top15"]
         if "error" in d:
@@ -409,7 +409,8 @@ def sensitivity_cone(ax, x0, y0, z0, height, radius=0.28, n_theta=36, color="#43
 
 
 def fig_sensitivity():
-    fig = plt.figure(figsize=(13, 6.2))
+    fig = plt.figure(figsize=(13, 7.2))
+    Y0, Y1 = 0.0, 2.2
     for panel_idx, ep in enumerate(ENDPOINTS):
         ax = fig.add_subplot(1, 2, panel_idx + 1, projection="3d")
         ax.computed_zorder = False
@@ -418,23 +419,26 @@ def fig_sensitivity():
         s1 = {f: d["S1_top15"][f] for f in feats}
         st = {f: d["ST_top15"][f] for f in feats}
         n = len(feats)
-        xx, yy = np.meshgrid([-0.6, n - 0.4], [-0.6, 1.6])
+        xx, yy = np.meshgrid([-0.6, n - 0.4], [Y0 - 0.9, Y1 + 0.9])
         ax.plot_surface(xx, yy, np.zeros_like(xx), color="#dddddd", alpha=0.25, zorder=0)
-        vals = []
+        vals = [s1[f] for f in feats] + [st[f] for f in feats]
+        vmin, vmax = min(0.0, min(vals)), max(0.0, max(vals))
+        zspan = max(vmax - vmin, 0.05)
+        clearance = 0.09 * zspan
         for i, feat in enumerate(feats):
-            for j, (idx_dict, color) in enumerate([(s1, "#4393c3"), (st, "#d6604d")]):
+            for j, y0, (idx_dict, color) in [(0, Y0, (s1, "#4393c3")), (1, Y1, (st, "#d6604d"))]:
                 v = idx_dict[feat]
-                vals.append(v)
-                sensitivity_cone(ax, i, j, 0.0, v, color=color)
-                ax.text(i, j, v + (0.02 if v >= 0 else -0.03), f"{v:.2f}",
-                        ha="center", va="bottom" if v >= 0 else "top", fontsize=6.5)
-        vmin, vmax = min(0.0, min(vals)) - 0.05, max(0.0, max(vals)) + 0.08
+                sensitivity_cone(ax, i, y0, 0.0, v, radius=0.22, color=color)
+                z_text = v + clearance if v >= 0 else v - clearance
+                ax.text(i, y0, z_text, f"{v:.2f}",
+                        ha="center", va="bottom" if v >= 0 else "top",
+                        fontsize=7, zorder=100)
         ax.set_xlim(-0.6, n - 0.4)
-        ax.set_ylim(-0.6, 1.6)
-        ax.set_zlim(vmin, vmax)
+        ax.set_ylim(Y0 - 0.9, Y1 + 0.9)
+        ax.set_zlim(vmin - 1.8 * clearance, vmax + 1.8 * clearance)
         ax.set_xticks(range(n))
         ax.set_xticklabels([clean(f) for f in feats], rotation=25, ha="right", fontsize=6.5)
-        ax.set_yticks([0, 1])
+        ax.set_yticks([Y0, Y1])
         ax.set_yticklabels(["first-order", "total-order"], fontsize=7)
         ax.set_zlabel("Sobol index", fontsize=8)
         ax.set_title(endpoint_label(ep), fontsize=9.5)
@@ -442,6 +446,7 @@ def fig_sensitivity():
         ax.yaxis.pane.set_visible(False)
         ax.zaxis.pane.set_visible(False)
         ax.grid(False)
+        ax.view_init(elev=22, azim=-55)
     fig.tight_layout()
     savefig(fig, "fig_sobol_sensitivity.png")
 

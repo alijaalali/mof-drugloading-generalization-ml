@@ -1,4 +1,4 @@
-"""Benchmark 25 classical, ensemble, and neural-network model families against MOF drug-loading-capacity and cell-viability data under three validation protocols, including a source-level cluster bootstrap.
+"""Benchmark 26 model families (20 classical/ensemble plus 6 neural-network architectures) against MOF drug-loading-capacity and cell-viability data under three validation protocols, including a source-level cluster bootstrap.
 """
 import json
 import time
@@ -36,7 +36,7 @@ DEVICE = "cpu"
 
 
 # ---------------------------------------------------------------------
-# Classical / ensemble model roster (19 families)
+# Classical / ensemble model roster (20 families)
 # ---------------------------------------------------------------------
 def classical_models():
     return {
